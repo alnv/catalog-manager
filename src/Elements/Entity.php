@@ -21,19 +21,14 @@ class Entity extends CatalogController
 {
 
     protected $catalogTablename = null;
-
     protected $catalogEntityId = null;
-
     protected array $arrSettings = [];
-
     protected array $arrCatalog = [];
-
     protected array $arrFields = [];
 
 
     public function __construct($strId, $strTable, $arrSettings = [])
     {
-
         $this->catalogEntityId = $strId;
         $this->arrSettings = $arrSettings;
         $this->catalogTablename = $strTable;

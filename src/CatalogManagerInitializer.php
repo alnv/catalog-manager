@@ -34,14 +34,15 @@ class CatalogManagerInitializer
 
     public function initialize(): void
     {
-
         $blnInitializeInBackend = System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''));
         $objRequest = System::getContainer()->get('request_stack')->getCurrentRequest();
+
         if ($objRequest && $objRequest->get('_route') == 'contao_install') {
             $blnInitializeInBackend = false;
         }
 
         if ($blnInitializeInBackend) {
+
             Database::getInstance();
             $this->objIconGetter = new IconGetter();
             $this->objIconGetter->createCatalogManagerDirectories();
@@ -52,6 +53,7 @@ class CatalogManagerInitializer
             $this->modifyCoreModules();
             $this->setBackendModules();
             $this->initializeDataContainerArrays();
+
             BackendUser::getInstance();
 
             if (Config::get('catalogLicence')) {
@@ -104,11 +106,8 @@ class CatalogManagerInitializer
         $arrNavigationAreas = StringUtil::deserialize($arrNavigationAreas, true);
 
         if (!empty($arrNavigationAreas) && is_array($arrNavigationAreas)) {
-
             foreach ($arrNavigationAreas as $intIndex => $arrNavigationArea) {
-
                 if (!Toolkit::isEmpty($arrNavigationArea['key'])) {
-
                     $arrNav = [];
                     $arrNav[$arrNavigationArea['key']] = [];
                     ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], $intIndex, $arrNav);
@@ -148,7 +147,6 @@ class CatalogManagerInitializer
 
     protected function modifyCoreModules()
     {
-
         $strActiveModule = Input::get('do');
         $arrCoreTables = array_keys($this->arrCoreTables);
 
@@ -157,7 +155,6 @@ class CatalogManagerInitializer
         foreach ($GLOBALS['BE_MOD'] as $strArea => $arrModules) {
 
             if (isset($arrModules[$strActiveModule]) && is_array($arrModules[$strActiveModule])) {
-
                 $arrBackendModule = [];
                 $arrModule = $arrModules[$strActiveModule];
                 $this->arrActiveBackendModules[] = $strActiveModule;
@@ -172,7 +169,6 @@ class CatalogManagerInitializer
                 }
 
                 if (!empty($arrBackendModule) && is_array($arrBackendModule)) {
-
                     $arrTables = $arrBackendModule['tables'];
 
                     foreach ($arrTables as $strTable) {
@@ -196,33 +192,27 @@ class CatalogManagerInitializer
         $strActiveModule = $this->getActiveModule();
 
         if (in_array($strActiveModule, $this->arrActiveBackendModules)) {
-
             $arrModule = $this->arrBackendModules[$strActiveModule] ?? [];
 
             if (isset($arrModule['tables']) && is_array($arrModule['tables'])) {
-
                 foreach ($arrModule['tables'] as $strTablename) {
-
                     if (Toolkit::isCoreTable($strTablename)) continue;
-
                     $this->initializeDcByTablename($strTablename, [], true);
                 }
 
-                return null;
+                return;
             }
         }
 
         foreach ($this->arrCatalogs as $strTablename => $arrCatalog) {
-
             $this->initializeDcByTablename($strTablename, $arrCatalog, false);
         }
     }
 
     protected function initializeDcByTablename($strTablename, $arrCatalog = [], $blnActive = true)
     {
-
         if (empty($arrCatalog)) $arrCatalog = $GLOBALS['TL_CATALOG_MANAGER']['CATALOG_EXTENSIONS'][$strTablename];
-        if ($arrCatalog === null) return null;
+        if ($arrCatalog === null) return;
 
         $objDcBuilder = new DcBuilder($arrCatalog, $blnActive);
         $objDcBuilder->createDataContainerArray();
@@ -266,9 +256,7 @@ class CatalogManagerInitializer
         $arrModule['tables'] = $arrTables;
 
         if (isset($GLOBALS['TL_HOOKS']['catalogManagerModifyBackendModule']) && is_array($GLOBALS['TL_HOOKS']['catalogManagerModifyBackendModule'])) {
-
             foreach ($GLOBALS['TL_HOOKS']['catalogManagerModifyBackendModule'] as $arrCallback) {
-
                 $objHook = new $arrCallback[0]();
                 $objHook->{$arrCallback[1]}($arrModule, $arrCatalog);
             }

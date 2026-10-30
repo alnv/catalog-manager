@@ -18,7 +18,7 @@ class ContentVisibilityPanelStop extends ContentElement
 
         if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
             $objTemplate = new BackendTemplate('be_wildcard');
-            $objTemplate->wildcard = '### ' . strtoupper($GLOBALS['TL_LANG']['CTE']['catalogVisibilityPanelStop'][0]) . ' ###';
+            $objTemplate->wildcard = '### ' . strtoupper($GLOBALS['TL_LANG']['CTE']['catalogVisibilityPanelStop'][0] ?? '') . ' ###';
 
             return $objTemplate->parse();
         }

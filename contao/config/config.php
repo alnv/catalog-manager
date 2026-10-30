@@ -23,6 +23,7 @@ use Alnv\CatalogManagerBundle\Inserttags\PseudoInsertTag;
 use Alnv\CatalogManagerBundle\Inserttags\RandomEntitiesIDInsertTag;
 use Alnv\CatalogManagerBundle\Inserttags\TimestampInsertTag;
 use Alnv\CatalogManagerBundle\MemberPermissionExtension;
+use Alnv\CatalogManagerBundle\EventListener\LoadDataContainer;
 use Alnv\CatalogManagerBundle\Modules\ModuleCatalogBookNavigation;
 use Alnv\CatalogManagerBundle\Modules\ModuleMasterView;
 use Alnv\CatalogManagerBundle\Modules\ModuleUniversalView;
@@ -39,7 +40,7 @@ use Contao\System;
 use Alnv\CatalogManagerBundle\ChangeLanguageExtension;
 use Symfony\Component\HttpFoundation\Request;
 
-const CATALOG_MANAGER_VERSION = "2.0.26-legacy";
+const CATALOG_MANAGER_VERSION = "2.1.0-legacy";
 
 ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], 3, [
     'catalog-manager-extensions' => [
@@ -96,12 +97,14 @@ $GLOBALS['TL_HOOKS']['catalogManagerEntityOnCreate'] = [];
 $GLOBALS['TL_HOOKS']['catalogManagerEntityOnUpdate'] = [];
 $GLOBALS['TL_HOOKS']['catalogManagerEntityOnDelete'] = [];
 
-$GLOBALS['TL_HOOKS']['loadDataContainer'][] = [UserPermissionExtension::class, 'initialize'];
 $GLOBALS['TL_HOOKS']['initializeSystem'][] = [CatalogManagerInitializer::class, 'initialize'];
+$GLOBALS['TL_HOOKS']['loadDataContainer'][] = [UserPermissionExtension::class, 'initialize'];
 $GLOBALS['TL_HOOKS']['loadDataContainer'][] = [CatalogDcAdapter::class, 'initialize'];
+$GLOBALS['TL_HOOKS']['loadDataContainer'][] = [MemberPermissionExtension::class, 'initialize'];
+$GLOBALS['TL_HOOKS']['loadDataContainer'][] = [LoadDataContainer::class, 'loadDataContainer'];
+
 $GLOBALS['TL_HOOKS']['generateBreadcrumb'][] = [CatalogBreadcrumb::class, 'initialize'];
 $GLOBALS['TL_HOOKS']['getSearchablePages'][] = [SearchIndexBuilder::class, 'initialize'];
-$GLOBALS['TL_HOOKS']['loadDataContainer'][] = [MemberPermissionExtension::class, 'initialize'];
 $GLOBALS['TL_HOOKS']['outputBackendTemplate'][] = [BackendTemplateParser::class, 'outputBackendTemplate'];
 $GLOBALS['TL_HOOKS']['getContentElement'][] = [CatalogContentElementParser::class, 'parseVisibilityPanels'];
 $GLOBALS['TL_HOOKS']['getAttributesFromDca'][] = [CatalogWidgetAttributeParser::class, 'parseCatalogNavigationAreasWidget'];

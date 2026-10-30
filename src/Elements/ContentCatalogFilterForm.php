@@ -23,7 +23,7 @@ class ContentCatalogFilterForm extends ContentElement
 
         if ($blnIsBackend) {
             $objTemplate = new BackendTemplate('be_wildcard');
-            $objTemplate->wildcard = '### ' . strtoupper($GLOBALS['TL_LANG']['CTE']['catalogFilterForm'][0]) . ' ###';
+            $objTemplate->wildcard = '### ' . strtoupper($GLOBALS['TL_LANG']['CTE']['catalogFilterForm'][0] ?? '') . ' ###';
 
             return $objTemplate->parse();
         }

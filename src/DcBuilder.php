@@ -60,17 +60,14 @@ class DcBuilder extends CatalogController
         $this->CatalogFieldBuilder->initialize($this->strTable, $this->blnActive);
 
         if (Input::get('do') && Input::get('do') == $this->arrCatalog['tablename']) {
-
             $objReviseRelatedTables = new ReviseRelatedTables();
 
             if ($objReviseRelatedTables->reviseCatalogTables($this->arrCatalog['tablename'], $this->arrCatalog['pTable'], $this->arrCatalog['cTables'])) {
-
                 foreach ($objReviseRelatedTables->getErrorTables() as $strTable) {
 
                     Message::addError(sprintf("Table '%s' can not be used as relation. Please delete all rows or create valid pid value.", $strTable));
 
                     $this->arrErrorTables[] = $strTable;
-
                     if ($strTable == $this->arrCatalog['pTable']) {
                         $this->arrCatalog['pTable'] = '';
                     }
@@ -107,7 +104,6 @@ class DcBuilder extends CatalogController
 
     public function createDataContainerArray(): void
     {
-
         $this->initializeI18n();
         $this->determineOperations();
 
@@ -140,7 +136,6 @@ class DcBuilder extends CatalogController
 
     protected function getConfigDc(): array
     {
-
         $arrReturn = [
             'dataContainer' => DC_Table::class,
             'label' => $this->I18nCatalogTranslator->get('module', $this->strTable, ['titleOnly' => true]),
@@ -211,7 +206,6 @@ class DcBuilder extends CatalogController
 
     protected function getLabelDc()
     {
-
         $arrReturn = $this->CatalogDcExtractor->setDcLabelByMode($this->arrCatalog['mode'], $this->arrCatalog, [
             'fields' => ['title'],
         ]);
@@ -221,13 +215,11 @@ class DcBuilder extends CatalogController
         }
 
         if ($this->arrCatalog['mode'] == '5') {
-
             $arrReturn['label_callback'] = function ($arrRow, $strLabel, DataContainer $dc = null, $strImageAttribute = '', $blnReturnImage = false, $blnProtected = false) use ($arrReturn) {
-
                 $objDcCallbacks = new DcCallbacks();
                 $strTemplate = $this->IconGetter->setTreeViewIcon($this->arrCatalog['tablename'], $arrRow, $strLabel, $dc, $strImageAttribute, $blnReturnImage, $blnProtected);
 
-                if ($this->arrCatalog['useOwnLabelFormat']) {
+                if ($this->arrCatalog['useOwnLabelFormat'] ?? '') {
                     $strTemplate .= !Toolkit::isEmpty($this->arrCatalog['labelFormat']) ? $this->arrCatalog['labelFormat'] : $strTemplate;
                 } else {
                     if (!$arrRow['pid']) $strTemplate .= ' <strong>' . $strLabel . '</strong>';
@@ -263,7 +255,8 @@ class DcBuilder extends CatalogController
                     }
                     $arrView[$strField] = $arrRow[$strField];
                 }
-                return Toolkit::parseCatalogValues($arrView, $this->arrFields, true);
+
+                return array_values(Toolkit::parseCatalogValues($arrView, $this->arrFields, true));
             };
         }
 
@@ -281,7 +274,6 @@ class DcBuilder extends CatalogController
 
     protected function getSortingDc()
     {
-
         $arrReturn = $this->CatalogDcExtractor->setDcSortingByMode((int)$this->arrCatalog['mode'], $this->arrCatalog, [
             'fields' => ['title'],
             'labelFields' => ['title'],
@@ -344,31 +336,35 @@ class DcBuilder extends CatalogController
 
     protected function getOperationsDc(): array
     {
-
         $arrReturn = [
             'edit' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['edit'],
                 'href' => sprintf('act=edit&ctlg_table=%s', $this->strTable),
                 'icon' => 'edit.svg'
             ],
             'copy' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['copy'],
                 'href' => sprintf('act=copy&ctlg_table=%s', $this->strTable),
                 'icon' => 'copy.svg'
             ],
             'cut' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['cut'],
                 'href' => sprintf('act=paste&amp;mode=cut&ctlg_table=%s', $this->strTable),
                 'icon' => 'cut.svg',
                 'attributes' => 'onclick="Backend.getScrollOffset()"'
             ],
             'delete' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['delete'],
                 'href' => sprintf('act=delete&ctlg_table=%s', $this->strTable),
                 'icon' => 'delete.svg',
                 'attributes' => 'onclick="if(!confirm(\'' . $this->I18nCatalogTranslator->getDeleteConfirmLabel() . '\'))return false;Backend.getScrollOffset()"'
             ],
             'toggle' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['toggle'],
                 'icon' => 'visible.svg',
                 'href' => sprintf('catalogTable=%s', $this->strTable),
@@ -376,6 +372,7 @@ class DcBuilder extends CatalogController
                 'button_callback' => [DcCallbacks::class, 'toggleIcon']
             ],
             'show' => [
+                'primary' => true,
                 'label' => &$GLOBALS['TL_LANG']['catalog_manager']['operations']['show'],
                 'href' => 'act=show',
                 'icon' => 'show.svg'
@@ -430,11 +427,8 @@ class DcBuilder extends CatalogController
         }
 
         if (!empty($this->arrFields) && is_array($this->arrFields)) {
-
             foreach ($this->arrFields as $arrField) {
-
                 if ($arrField['multiple'] ?? '' || !$arrField['fieldname'] ?? '') continue;
-
                 if ($arrField['enableToggleIcon'] ?? '' && $arrField['type'] == 'checkbox') {
 
                     $arrToggleIcon = [];
@@ -443,7 +437,6 @@ class DcBuilder extends CatalogController
                     $strHref = sprintf('catalogTable=%s&fieldname=%s&iconVisible=%s', $this->strTable, $arrField['fieldname'], $strVisibleIcon);
 
                     $arrToggleIcon[$arrField['fieldname']] = [
-
                         'href' => $strHref,
                         'icon' => $strInVisibleIcon,
                         'button_callback' => [DcCallbacks::class, 'toggleIcon'],
@@ -490,7 +483,6 @@ class DcBuilder extends CatalogController
         ];
 
         if ($this->hasLanguageNavigationBar() && Input::get('ctlg_language')) {
-
             $arrReturn['new'] = [
                 'label' => &$GLOBALS['TL_LANG']['MSC']['translate'],
                 'class' => 'header_new',
@@ -506,14 +498,12 @@ class DcBuilder extends CatalogController
 
     protected function getPalettesDc(): array
     {
-
         $strReturn = '';
         $arrTranslations = [];
         $strPalette = 'general_legend';
         $arrPalette = ['general_legend' => []];
 
         foreach ($this->arrFields as $arrField) {
-
             if (Toolkit::isEmpty($arrField['type'])) continue;
 
             if (!Toolkit::isEmpty($arrField['title']) && $arrField['type'] == 'fieldsetStart') {
@@ -536,7 +526,6 @@ class DcBuilder extends CatalogController
         }
 
         foreach ($arrPalette as $strLegend => $arrFields) {
-
             $strHide = '';
             $strLegendName = $strLegend;
             $arrLegend = explode(':', $strLegend);

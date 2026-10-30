@@ -26,9 +26,7 @@ class SQLBuilder extends CatalogController
         }
 
         $strFieldStatements = [];
-
         foreach ($arrFields as $strField => $strSQLStatement) {
-
             $strFieldStatements[] = $this->parseCreateFieldStatement($strField, $strSQLStatement);
         }
 
@@ -202,30 +200,25 @@ class SQLBuilder extends CatalogController
         }
     }
 
-
     protected function getPlaceholders($arrValues, $strPlaceholder = '?')
     {
         return implode(', ', array_fill(0, count($arrValues), $strPlaceholder));
     }
 
-
-    protected function getSQLKey($strKey)
+    protected function getSQLKey($strKey): string
     {
-
         if ($strKey == 'UNI') {
-
             return 'unique';
         }
 
         if ($strKey == 'MUL') {
-
             return 'index';
         }
 
         return '';
     }
 
-    protected function getNullStatement($strNull)
+    protected function getNullStatement($strNull): string
     {
         if (!$strNull) {
             return '';
@@ -234,7 +227,7 @@ class SQLBuilder extends CatalogController
         return $strNull == 'NO' ? 'NOT NULL' : 'NULL';
     }
 
-    protected function getDefaultStatement($strDefault)
+    protected function getDefaultStatement($strDefault): string
     {
 
         if (is_null($strDefault)) {

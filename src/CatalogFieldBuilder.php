@@ -60,12 +60,10 @@ class CatalogFieldBuilder extends CatalogController
         }
 
         if (Toolkit::isCoreTable($strTablename)) {
-
             $objDcExtractor = new CatalogDcExtractor();
             $objDcExtractor->initialize($strTablename);
 
             $this->arrCatalog = Toolkit::parseCatalog($objDcExtractor->convertDataContainerToCatalog());
-
             return true;
         }
 
@@ -79,7 +77,6 @@ class CatalogFieldBuilder extends CatalogController
 
     public function getCatalogFields($blnDcFormat = true, $objModule = null, $blnExcludeDefaults = false, $blnVisible = true)
     {
-
         $arrFields = [];
         $blnIsCoreTable = Toolkit::isCoreTable($this->strTable);
 
@@ -139,7 +136,6 @@ class CatalogFieldBuilder extends CatalogController
         $arrReturn = [];
 
         foreach ($arrFields as $strFieldname => $arrField) {
-
             if (!isset($arrField['_dcFormat'])) $arrField['_dcFormat'] = null;
             if ($blnDcFormat && Toolkit::isDcConformField($arrField) && !$arrField['_dcFormat']) $arrField['_dcFormat'] = $this->setDcFormatAttributes($arrField, $objModule);
             if ($arrField == null) continue;
@@ -152,7 +148,6 @@ class CatalogFieldBuilder extends CatalogController
 
     public function setDcFormatAttributes($arrField, $objModule = null)
     {
-
         $strTlClass = $arrField['tl_class'] ?? '';
         $strCSSBackendClasses = Toolkit::deserializeAndImplode($strTlClass, ' ');
 

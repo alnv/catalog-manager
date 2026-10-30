@@ -52,10 +52,8 @@ class DcCallbacks extends Backend
         return Toolkit::parseSimpleTokens($strTemplate, $arrRow);
     }
 
-
     function labelCallback($arrCatalog, $arrCatalogField, $arrRow, $strLabel, $arrLabel)
     {
-
         $arrRow = Toolkit::parseCatalogValues($arrRow, $arrCatalogField, true);
         if ($arrCatalog['labelFormat']) {
             $arrRow['_label'] = $strLabel;

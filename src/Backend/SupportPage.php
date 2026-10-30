@@ -9,7 +9,6 @@ class SupportPage
 
     public function generate(): string
     {
-
         $objTemplate = new BackendTemplate('be_catalog_manager_support');
 
         return $objTemplate->parse();

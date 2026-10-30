@@ -31,7 +31,6 @@ class CatalogDatabaseBuilder extends CatalogController
         'sorting' => "int(10) unsigned NOT NULL default '0'"
     ];
 
-
     public function __construct()
     {
 
@@ -40,7 +39,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->import(Database::class, 'Database');
         $this->import(Automator::class, 'Automator');
     }
-
 
     public function initialize($strTablename, $arrCatalog = null): void
     {
@@ -100,14 +98,12 @@ class CatalogDatabaseBuilder extends CatalogController
         if ($this->blnCoreTable) $this->arrCatalog['permissionType'] = '';
     }
 
-
     public function setColumn($arrColumn): void
     {
         if (!empty($arrColumn) && is_array($arrColumn)) {
             $this->arrColumn = $arrColumn;
         }
     }
-
 
     public function createTable(): void
     {
@@ -137,7 +133,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->clearCache();
     }
 
-
     public function renameTable($strNewTablename)
     {
 
@@ -152,7 +147,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->clearCache();
     }
 
-
     public function dropTable()
     {
 
@@ -165,7 +159,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->checkPermissionFields('drop');
         $this->clearCache();
     }
-
 
     public function tableCheck()
     {
@@ -195,7 +188,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->clearCache();
     }
 
-
     public function createColumn()
     {
 
@@ -213,7 +205,6 @@ class CatalogDatabaseBuilder extends CatalogController
         $this->clearCache();
     }
 
-
     public function renameColumn($strNewFieldname)
     {
 
@@ -223,7 +214,6 @@ class CatalogDatabaseBuilder extends CatalogController
 
         $this->clearCache();
     }
-
 
     public function dropColumn()
     {

@@ -15,7 +15,6 @@ class Authorization
 
     public function isValid($strLicense): bool
     {
-
         if (!$strLicense) {
             return false;
         }
@@ -37,7 +36,6 @@ class Authorization
         $arrItems = $arrOrder['data']['order']['items'] ?? [];
 
         foreach ($arrItems as $arrItem) {
-
             if (!\in_array($arrItem['product_id'], ['1', '2'])) {
                 continue;
             }
@@ -45,13 +43,11 @@ class Authorization
             $arrAttributes = \array_values($arrItem['attributes'] ?? []);
 
             foreach ($arrAttributes as $arrData) {
-
                 if (\is_string($arrData)) {
                     $arrData = [$arrData];
                 }
 
                 foreach ($arrData as $strDomain) {
-
                     if ($this->parseDomain($strUrl) === $this->parseDomain($strDomain)) {
                         return true;
                     }

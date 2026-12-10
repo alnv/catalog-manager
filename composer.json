@@ -19,7 +19,7 @@
   },
   "require": {
     "php": "^8.3",
-    "contao/core-bundle": "~5.7",
+    "contao/core-bundle": "5.3 || ~5.7",
     "tecnickcom/tcpdf": "^7.0",
     "alnv/contao-geocoding": "^3.0",
     "guzzlehttp/guzzle": "^7.9",

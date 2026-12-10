@@ -40,7 +40,7 @@ use Contao\System;
 use Alnv\CatalogManagerBundle\ChangeLanguageExtension;
 use Symfony\Component\HttpFoundation\Request;
 
-const CATALOG_MANAGER_VERSION = "2.1.0-legacy";
+const CATALOG_MANAGER_VERSION = "2.1.1-legacy";
 
 ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], 3, [
     'catalog-manager-extensions' => [

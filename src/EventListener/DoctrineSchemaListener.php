@@ -23,19 +23,27 @@ class DoctrineSchemaListener
         }
 
         $schema = $event->getSchema();
-        $catalogs = Database::getInstance()->prepare('SELECT * FROM tl_catalog ORDER BY `tablename`')->execute();
+        $connection = $this->doctrine->getConnection();
+        $platform = $connection->getDatabasePlatform();
 
-        while ($catalogs->next()) {
+        // Fetch all table names at once: "contao:migrate" disables query buffering for the backup, so no further
+        // query may run while a result set is still open (SQLSTATE 2014)
+        $tableNames = $connection->fetchFirstColumn("SELECT DISTINCT tablename FROM tl_catalog WHERE tablename != '' ORDER BY tablename");
 
-            if (!$catalogs->tablename) {
-                continue;
-            }
-
-            $table = $schema->hasTable($catalogs->tablename) ? $schema->getTable($catalogs->tablename) : $schema->createTable($catalogs->tablename);
-            $fields = Database::getInstance()->listFields($catalogs->tablename);
+        foreach ($tableNames as $tableName) {
+            $table = $schema->hasTable($tableName) ? $schema->getTable($tableName) : $schema->createTable($tableName);
+            $fields = Database::getInstance()->listFields($tableName);
             foreach ($fields as $strName => $fieldData) {
                 $field = $fieldData['name'] ?? '';
-                if (\in_array($strName, ['PRIMARY', 'alias'])) {
+
+                // listFields() also returns the indexes (type "index", without a column type): they are not columns
+                if ('' === $field || 'index' === ($fieldData['type'] ?? '') || \in_array($strName, ['PRIMARY', 'alias'], true)) {
+                    continue;
+                }
+
+                // Columns already defined by a DCA (e.g. core tables like tl_member extended by a "modifier" catalog)
+                // are part of the schema: only add the columns that exist in the database but nowhere else
+                if ($table->hasColumn($field)) {
                     continue;
                 }
 
@@ -55,10 +63,8 @@ class DoctrineSchemaListener
                     $scale = isset($matches[3]) ? (int)$matches[3] : null;
                 }
 
-                $connection = $this->doctrine->getConnection();
-
                 try {
-                    $type = $connection->getDatabasePlatform()->getDoctrineTypeMapping($origin_type);
+                    $type = $platform->getDoctrineTypeMapping($origin_type);
 
                     $options = [
                         'unsigned' => $unsigned,
@@ -89,7 +95,7 @@ class DoctrineSchemaListener
                 } catch (\Exception $error) {
                     System::getContainer()
                         ->get('monolog.logger.contao')
-                        ->log(LogLevel::ERROR, $error->getMessage(), ['contao' => new ContaoContext(__CLASS__ . '::' . __FUNCTION__)]);
+                        ->log(LogLevel::ERROR, \sprintf('Column "%s.%s": %s', $tableName, $field, $error->getMessage()), ['contao' => new ContaoContext(__CLASS__ . '::' . __FUNCTION__)]);
                 }
             }
         }
